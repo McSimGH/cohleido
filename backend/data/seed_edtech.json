@@ -31,7 +31,7 @@
         "материалы"
       ],
       "resource_tags": [
-        "методика"
+        "контент_отдел"
       ],
       "status": 0
     },
@@ -73,7 +73,7 @@
         "уведомления"
       ],
       "resource_tags": [
-        "frontend"
+        "frontend_web"
       ],
       "status": 1
     },
@@ -87,8 +87,7 @@
         "уведомления"
       ],
       "resource_tags": [
-        "api_бота",
-        "поддержка"
+        "api_бота"
       ],
       "status": 1
     },
@@ -102,8 +101,7 @@
         "интерфейс"
       ],
       "resource_tags": [
-        "методика",
-        "frontend"
+        "frontend_lab"
       ],
       "status": 1
     },
@@ -117,8 +115,7 @@
         "практика"
       ],
       "resource_tags": [
-        "sandbox",
-        "методика"
+        "sandbox"
       ],
       "status": 2
     },
@@ -132,7 +129,7 @@
         "мобильность"
       ],
       "resource_tags": [
-        "frontend"
+        "mobile_team"
       ],
       "status": 2
     },
