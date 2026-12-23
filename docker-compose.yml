@@ -1,0 +1,11 @@
+services:
+  cohleidoscope:
+    build: .
+    container_name: cohleidoscope_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data_db:/app/data_db
+    environment:
+      - DATABASE_URL=sqlite:////app/data_db/cohleidoscope.db
+    restart: unless-stopped

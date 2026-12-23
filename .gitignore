@@ -1,5 +1,7 @@
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
-cohleido.db
-.env
+venv/
+*.db
+data_db/
+.pytest_cache/

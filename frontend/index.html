@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cohleidoscope — Когерентный ряд целей</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Cohleidoscope <span>v1.1</span></div>
+    <div class="actions">
+      <button id="btnLoadEdtech" class="btn btn-secondary">Кейс: EdTech (10 образов)</button>
+      <button id="btnLoadReloc" class="btn btn-secondary">Кейс: Переезд</button>
+      <button id="btnRun" class="btn btn-primary">Запустить расчёт</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>1. Параметры модели</h2>
+      <div class="params-grid">
+        <label>Порог τ (Жаккар) <input id="tau" type="number" step="0.05" min="0" max="1" value="0.20" /></label>
+        <label>Вес α (связность) <input id="alpha" type="number" step="0.05" min="0" max="1" value="0.40" /></label>
+        <label>Вес β (зрелость) <input id="beta" type="number" step="0.05" min="0" max="1" value="0.30" /></label>
+        <label>Вес γ (бесконфликтность) <input id="gamma" type="number" step="0.05" min="0" max="1" value="0.30" /></label>
+      </div>
+      <p id="statusMsg" class="status-msg"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>2. Карточки образов (редактор и ручной ввод)</h2>
+        <span id="imagesCount" class="badge">0 образов</span>
+      </div>
+      <form id="addImageForm" class="add-form">
+        <input id="newId" type="text" placeholder="ID (напр. r6)" required />
+        <input id="newTitle" type="text" placeholder="Название образа" required />
+        <input id="newSemantic" type="text" placeholder="Смысловые теги (через запятую)" required />
+        <input id="newResources" type="text" placeholder="Ресурсные теги (через запятую)" />
+        <select id="newStatus">
+          <option value="0">s=0 · Текущее</option>
+          <option value="1">s=1 · Промежуточное</option>
+          <option value="2">s=2 · Целевое</option>
+        </select>
+        <button type="submit" class="btn btn-add">+ Добавить образ</button>
+      </form>
+      <div class="table-wrap">
+        <table id="imagesTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Название</th><th>Смысловые теги (Ti)</th><th>Ресурсы (Ri)</th><th>Статус</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Интерпретируемый вывод и план действий</h2>
+      <div id="interpretationBox" class="interpretation-box">
+        Загрузите кейс или добавьте карточки образов и нажмите «Запустить расчёт».
+      </div>
+      <div class="metrics">
+        <div class="metric"><span id="mK">—</span><small>Когерентность K</small></div>
+        <div class="metric"><span id="mGoals">—</span><small>Извлечено целей</small></div>
+        <div class="metric"><span id="mConflicts">—</span><small>Конфликты C / M</small></div>
+      </div>
+      <div id="sequenceBox" class="sequence-box"></div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Ранжированный ряд целей</h2>
+      <div class="table-wrap">
+        <table id="goalsTable">
+          <thead>
+            <tr>
+              <th>Ранг</th><th>ID</th><th>Цель (переход)</th><th>Вес w</th><th>Зрелость S</th><th>Конфликт c</th><th>Приоритет P</th><th>Ресурсы</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>5. Протокол ресурсных конфликтов</h2>
+      <ul id="conflictsList" class="conflicts-list"></ul>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
