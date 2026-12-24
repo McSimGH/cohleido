@@ -33,21 +33,8 @@ function buildInterpretation(out) {
   box.className = "interpretation-box";
 
   const K = out.coherence_K;
-  let levelTitle = "";
-  let levelDesc = "";
-  if (K >= 0.7) {
-    box.classList.add("level-high");
-    levelTitle = `Высокая согласованность плана (K = ${K.toFixed(3)})`;
-    levelDesc = "Большинство целей можно выполнять параллельно без жёсткой конкуренции за одни и те же ресурсы.";
-  } else if (K >= 0.4) {
-    box.classList.add("level-mid");
-    levelTitle = `Умеренная согласованность плана (K = ${K.toFixed(3)})`;
-    levelDesc = "Часть целей конкурирует за общие ресурсы. Рекомендуется выстроить их по приоритету P(gᵢ) и развести по времени.";
-  } else {
-    box.classList.add("level-low");
-    levelTitle = `Низкая согласованность / перегрузка ресурсами (K = ${K.toFixed(3)})`;
-    levelDesc = "Цели сильно пересекаются по ресурсам. Одновременный запуск приведёт к узкому горлышку — нужна декомпозиция или перераспределение ресурсов.";
-  }
+  let modeTitle = "";
+  let modeDesc = "";
 
   // Самый конфликтный ресурс
   const resCount = {};
@@ -57,37 +44,51 @@ function buildInterpretation(out) {
     }
   }
   const topResEntry = Object.entries(resCount).sort((a, b) => b[1] - a[1])[0];
-  const topResHtml = topResEntry
-    ? `<li><b>Главное узкое место:</b> ресурс <i>«${topResEntry[0]}»</i> (участвует в ${topResEntry[1]} конфликтных парах).</li>`
-    : `<li><b>Узких мест нет:</b> пересечений по ресурсам не обнаружено.</li>`;
+  const mainRes = topResEntry ? topResEntry[0] : null;
 
-  const topGoals = out.goals.slice(0, 3)
-    .map(g => `<b>#${g.rank}</b> ${g.title} (P = ${g.priority.toFixed(3)})`)
-    .join("; ");
+  if (K >= 0.7) {
+    box.classList.add("level-high");
+    modeTitle = `Параллельный план (индекс параллельности K = ${K.toFixed(3)})`;
+    modeDesc = "Цели почти не делят одни и те же ресурсы — их можно запускать параллельно в порядке приоритета.";
+  } else if (K >= 0.4) {
+    box.classList.add("level-mid");
+    modeTitle = `Смешанный план: частично по очереди (K = ${K.toFixed(3)})`;
+    modeDesc = mainRes
+      ? `Часть целей опирается на общий ресурс «${mainRes}». Запускайте шаги волнами по убыванию приоритета P(gᵢ).`
+      : "Часть целей конкурирует за общие ресурсы. Выполняйте их волнами по убыванию приоритета P(gᵢ).";
+  } else {
+    box.classList.add("level-low");
+    modeTitle = `Последовательный план: шаг за шагом (K = ${K.toFixed(3)})`;
+    modeDesc = mainRes
+      ? `Все ключевые цели используют общий ресурс «${mainRes}», поэтому их выгоднее выполнять не одновременно, а строго по очереди — ниже готовый порядок шагов.`
+      : "Цели плотно пересекаются по ресурсам, поэтому алгоритм выстроил их в строгую очередь по приоритету P(gᵢ).";
+  }
 
-  const firstAction = out.goals.length
-    ? `<li><b>С чего начать (топ приоритетов):</b> ${topGoals}.</li>`
-    : `<li><b>С чего начать:</b> переходов между образами при текущем пороге τ не найдено — попробуйте снизить τ или добавить общие смысловые теги.</li>`;
+  let stepsHtml = "";
+  if (out.goals.length) {
+    const items = out.goals.map((g, i) => {
+      const resStr = g.resources.length ? ` <i>(ресурсы: ${g.resources.join(", ")})</i>` : "";
+      return `<li><b>Шаг ${i + 1}</b> (P = ${g.priority.toFixed(3)}): ${g.title}${resStr}</li>`;
+    }).join("");
+    stepsHtml = `<ol style="margin:8px 0 8px 20px; display:grid; gap:4px;">${items}</ol>`;
+  } else {
+    stepsHtml = `<p style="margin-top:8px;"><b>Переходов не найдено:</b> при текущем пороге τ нет связей между образами. Снизьте τ или добавьте общие смысловые теги.</p>`;
+  }
+
+  const tipHtml = mainRes
+    ? `<p style="margin-top:6px;"><b>Как ускорить план (поднять K):</b> разделите ресурс <i>«${mainRes}»</i> на независимые потоки или добавьте второй источник — тогда часть шагов можно будет вести параллельно.</p>`
+    : `<p style="margin-top:6px;"><b>Ограничений по ресурсам нет:</b> все шаги независимы и готовы к одновременному запуску.</p>`;
 
   const brokenHtml = out.broken_edges && out.broken_edges.length
-    ? `<li><b>Разорванные циклы:</b> исключено ${out.broken_edges.length} слабых рёбер для получения ацикличного плана (DAG).</li>`
+    ? `<p style="margin-top:4px; font-size:12px; color:#475569;">Для получения ацикличного маршрута (DAG) исключено слабых циклических рёбер: ${out.broken_edges.length}.</p>`
     : "";
 
-  const seqLabels = out.sequence.map(id => {
-    const found = currentImages.find(x => x.id === id);
-    return found ? `${id} (${found.title})` : id;
-  });
-  const pathHtml = `<li><b>Маршрут преобразования:</b> ${seqLabels.slice(0, 1)[0] || "—"} → … → ${seqLabels.slice(-1)[0] || "—"} (${seqLabels.length} узлов).</li>`;
-
   box.innerHTML = `
-    <h3>${levelTitle}</h3>
-    <p>${levelDesc}</p>
-    <ul>
-      ${firstAction}
-      ${topResHtml}
-      ${pathHtml}
-      ${brokenHtml}
-    </ul>
+    <h3>${modeTitle}</h3>
+    <p>${modeDesc}</p>
+    ${stepsHtml}
+    ${tipHtml}
+    ${brokenHtml}
   `;
 }
 
