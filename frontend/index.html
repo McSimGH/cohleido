@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Cohleidoscope <span>v1.4</span></div>
+    <div class="brand">Cohleidoscope <span>v1.5</span></div>
     <div class="actions">
       <button id="btnLoadEdtech" class="btn btn-secondary">Кейс: EdTech (10 образов)</button>
       <button id="btnLoadReloc" class="btn btn-secondary">Кейс: Переезд</button>
@@ -37,7 +37,7 @@
         <input id="newId" type="text" placeholder="ID (напр. r6)" required />
         <input id="newTitle" type="text" placeholder="Название образа" required />
         <input id="newSemantic" type="text" placeholder="Смысловые теги (через запятую)" required />
-        <input id="newResources" type="text" placeholder="Ресурсные теги (через запятую)" />
+        <input id="newResources" type="text" placeholder="Ресурсы (необязательно — определятся сами)" />
         <select id="newStatus">
           <option value="0">s=0 · Текущее</option>
           <option value="1">s=1 · Промежуточное</option>
@@ -49,7 +49,7 @@
         <table id="imagesTable">
           <thead>
             <tr>
-              <th>ID</th><th>Название</th><th>Смысловые теги (Ti)</th><th>Ресурсы (Ri)</th><th>Статус</th><th></th>
+              <th>ID</th><th>Название</th><th>Смысловые теги (Ti)</th><th>Ресурсы (авто / вручную)</th><th>Статус</th><th></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -63,7 +63,7 @@
         Загрузите кейс или добавьте карточки образов и нажмите «Запустить расчёт».
       </div>
       <div class="metrics">
-        <div class="metric"><span id="mK">—</span><small>Когерентность K</small></div>
+        <div class="metric"><span id="mK">—</span><small>Когерентность K (0 = очередь · 1 = параллельно, цель → 1)</small></div>
         <div class="metric"><span id="mGoals">—</span><small>Извлечено целей</small></div>
         <div class="metric"><span id="mConflicts">—</span><small>Конфликты C / M</small></div>
       </div>
