@@ -1,0 +1,35 @@
+name: Branch guard
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: branch-guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR source branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "PR: ${HEAD_REF} -> ${BASE_REF}"
+          if [ "${BASE_REF}" = "main" ]; then
+            if [ "${HEAD_REF}" != "develop" ]; then
+              echo "В main можно вливать только из develop."
+              exit 1
+            fi
+          elif [ "${BASE_REF}" = "develop" ]; then
+            case "${HEAD_REF}" in
+              feature/*|fix/*|docs/*|chore/*) ;;
+              *)
+                echo "В develop можно вливать только из feature/*, fix/*, docs/*, chore/*."
+                exit 1
+                ;;
+            esac
+          fi
+          echo "OK"
