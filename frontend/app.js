@@ -1,11 +1,174 @@
 let currentImages = [];
 let currentName = "Пользовательский кейс";
 
+const weightsLib = window.CohleidoscopeWeights || (() => {
+  const KEYS = ["alpha", "beta", "gamma"];
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const parseToPct = (raw) => {
+    if (typeof raw === "number" && Number.isFinite(raw)) return clamp(Math.round(raw * 100), 0, 100);
+    const normalized = String(raw ?? "").trim().replace(",", ".");
+    if (!normalized) return null;
+    const num = Number(normalized);
+    return Number.isFinite(num) ? clamp(Math.round(num * 100), 0, 100) : null;
+  };
+  const formatFromPct = (pct) => (clamp(Math.round(pct), 0, 100) / 100).toFixed(2);
+  const balanceWeights = (state, locked, changedKey, rawNewValue, isPct = false) => {
+    if (KEYS.filter((k) => Boolean(locked[k])).length >= 3) return { ...state, lockedAll: true, changed: false };
+    const next = { alpha: Math.round(state.alpha), beta: Math.round(state.beta), gamma: Math.round(state.gamma) };
+    const parsed = isPct ? clamp(Math.round(Number(rawNewValue)), 0, 100) : parseToPct(rawNewValue);
+    if (parsed === null || Number.isNaN(parsed)) return { ...next, lockedAll: false, changed: false };
+    const otherLockedSum = KEYS.reduce((s, k) => (k !== changedKey && locked[k] ? s + next[k] : s), 0);
+    const newVal = clamp(parsed, 0, clamp(100 - otherLockedSum, 0, 100));
+    next[changedKey] = newVal;
+    const freeKeys = KEYS.filter((k) => k !== changedKey && !locked[k]);
+    const rem = 100 - newVal - otherLockedSum;
+    if (freeKeys.length === 1) {
+      next[freeKeys[0]] = rem;
+    } else if (freeKeys.length === 2) {
+      const [kA, kB] = freeKeys;
+      const sumFree = next[kA] + next[kB];
+      const newA = sumFree > 0 ? Math.round((rem * next[kA]) / sumFree) : Math.floor(rem / 2);
+      next[kA] = newA;
+      next[kB] = rem - newA;
+    }
+    return { ...next, lockedAll: false, changed: true };
+  };
+  return { parseToPct, formatFromPct, balanceWeights };
+})();
+
+const { parseToPct, formatFromPct, balanceWeights } = weightsLib;
+
+const PRESETS = {
+  balanced: { tau: 0.20, alpha: 0.40, beta: 0.30, gamma: 0.30 },
+  quick_wins: { tau: 0.20, alpha: 0.25, beta: 0.15, gamma: 0.60 },
+  focus_final: { tau: 0.20, alpha: 0.25, beta: 0.60, gamma: 0.15 },
+  strict_links: { tau: 0.35, alpha: 0.50, beta: 0.25, gamma: 0.25 },
+};
+
 const STATUS_LABELS = {
   0: "s=0 · Текущее",
   1: "s=1 · Промежуточное",
   2: "s=2 · Целевое",
 };
+
+let weightStatePct = { alpha: 40, beta: 30, gamma: 30 };
+let weightLocks = { alpha: false, beta: false, gamma: false };
+
+function parseDecimal(raw, fallback = 0) {
+  const normalized = String(raw ?? "").trim().replace(",", ".");
+  const val = Number(normalized);
+  return Number.isFinite(val) ? val : fallback;
+}
+
+function syncWeightsUI() {
+  const lockedCount = ["alpha", "beta", "gamma"].filter((k) => weightLocks[k]).length;
+  const lockedAll = lockedCount >= 3;
+
+  for (const key of ["alpha", "beta", "gamma"]) {
+    const input = document.getElementById(key);
+    const range = document.getElementById(`${key}Range`);
+    const btn = document.querySelector(`.btn-lock[data-key="${key}"]`);
+    const formatted = formatFromPct(weightStatePct[key]);
+
+    if (input) {
+      input.value = formatted;
+      input.disabled = lockedAll;
+    }
+    if (range) {
+      range.value = formatted;
+      range.disabled = lockedAll;
+    }
+    if (btn) {
+      const isLocked = Boolean(weightLocks[key]);
+      btn.setAttribute("aria-pressed", String(isLocked));
+      btn.classList.toggle("is-locked", isLocked);
+      btn.textContent = isLocked ? "🔒" : "🔓";
+    }
+  }
+
+  const warning = document.getElementById("weightsLockWarning");
+  if (warning) warning.hidden = !lockedAll;
+
+  const sumPct = weightStatePct.alpha + weightStatePct.beta + weightStatePct.gamma;
+  const sumEl = document.getElementById("weightsSum");
+  if (sumEl) {
+    sumEl.textContent = `Сумма: ${(sumPct / 100).toFixed(2)}`;
+    sumEl.classList.toggle("is-invalid", sumPct !== 100);
+  }
+}
+
+function resetLocks() {
+  weightLocks = { alpha: false, beta: false, gamma: false };
+  syncWeightsUI();
+}
+
+function setActivePresetButton(presetKey) {
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.preset === presetKey);
+  });
+}
+
+function applyPreset(presetKey, autoRun = true) {
+  const p = PRESETS[presetKey];
+  if (!p) return;
+  document.getElementById("tau").value = p.tau.toFixed(2);
+  weightStatePct = {
+    alpha: Math.round(p.alpha * 100),
+    beta: Math.round(p.beta * 100),
+    gamma: Math.round(p.gamma * 100),
+  };
+  weightLocks = { alpha: false, beta: false, gamma: false };
+  syncWeightsUI();
+  setActivePresetButton(presetKey);
+  if (autoRun && currentImages.length >= 2) {
+    runAnalysis();
+  }
+}
+
+function detectPresetFromInputs() {
+  const tau = parseDecimal(document.getElementById("tau").value, NaN);
+  const alpha = weightStatePct.alpha / 100;
+  const beta = weightStatePct.beta / 100;
+  const gamma = weightStatePct.gamma / 100;
+
+  for (const [key, p] of Object.entries(PRESETS)) {
+    if (
+      Math.abs(tau - p.tau) < 1e-6 &&
+      Math.abs(alpha - p.alpha) < 1e-6 &&
+      Math.abs(beta - p.beta) < 1e-6 &&
+      Math.abs(gamma - p.gamma) < 1e-6
+    ) {
+      setActivePresetButton(key);
+      return;
+    }
+  }
+  setActivePresetButton(null);
+}
+
+function handleWeightCommit(key, rawValue = null) {
+  const input = document.getElementById(key);
+  const sourceVal = rawValue !== null ? rawValue : input?.value;
+  if (sourceVal === undefined) return;
+
+  const lockedCount = ["alpha", "beta", "gamma"].filter((k) => weightLocks[k]).length;
+  if (lockedCount >= 3) {
+    syncWeightsUI();
+    return;
+  }
+
+  const parsedPct = parseToPct(sourceVal);
+  if (parsedPct === null) {
+    syncWeightsUI();
+    return;
+  }
+
+  const res = balanceWeights(weightStatePct, weightLocks, key, parsedPct, true);
+  if (res.changed) {
+    weightStatePct = { alpha: res.alpha, beta: res.beta, gamma: res.gamma };
+  }
+  syncWeightsUI();
+  detectPresetFromInputs();
+}
 
 function renderImagesTable() {
   document.getElementById("imagesCount").textContent = `${currentImages.length} образов`;
@@ -36,7 +199,6 @@ function buildInterpretation(out) {
   let modeTitle = "";
   let modeDesc = "";
 
-  // Самый конфликтный ресурс
   const resCount = {};
   for (const c of out.conflicts) {
     for (const r of c.shared_resources) {
@@ -97,10 +259,15 @@ async function loadSeed(caseName) {
   const data = await res.json();
   currentName = data.name;
   currentImages = data.images.map(x => ({ ...x }));
-  document.getElementById("tau").value = data.params.tau;
-  document.getElementById("alpha").value = data.params.alpha;
-  document.getElementById("beta").value = data.params.beta;
-  document.getElementById("gamma").value = data.params.gamma;
+  document.getElementById("tau").value = Number(data.params.tau).toFixed(2);
+  weightStatePct = {
+    alpha: Math.round(Number(data.params.alpha) * 100),
+    beta: Math.round(Number(data.params.beta) * 100),
+    gamma: Math.round(Number(data.params.gamma) * 100),
+  };
+  weightLocks = { alpha: false, beta: false, gamma: false };
+  syncWeightsUI();
+  detectPresetFromInputs();
   renderImagesTable();
   document.getElementById("statusMsg").textContent = `Загружен кейс: ${data.name} (${data.images.length} образов)`;
   await runAnalysis();
@@ -111,14 +278,15 @@ async function runAnalysis() {
     document.getElementById("statusMsg").textContent = "Нужно минимум 2 карточки образов для расчёта.";
     return;
   }
+  const tauVal = Math.min(1, Math.max(0, parseDecimal(document.getElementById("tau").value, 0.2)));
   const payload = {
     name: currentName,
     images: currentImages,
     params: {
-      tau: parseFloat(document.getElementById("tau").value),
-      alpha: parseFloat(document.getElementById("alpha").value),
-      beta: parseFloat(document.getElementById("beta").value),
-      gamma: parseFloat(document.getElementById("gamma").value),
+      tau: tauVal,
+      alpha: weightStatePct.alpha / 100,
+      beta: weightStatePct.beta / 100,
+      gamma: weightStatePct.gamma / 100,
     }
   };
   const res = await fetch("/api/analyze", {
@@ -198,7 +366,45 @@ document.getElementById("addImageForm").addEventListener("submit", (e) => {
   document.getElementById("statusMsg").textContent = `Добавлена карточка "${id}: ${title}". Нажмите «Запустить расчёт».`;
 });
 
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => applyPreset(btn.dataset.preset, true));
+});
+
+["alpha", "beta", "gamma"].forEach((key) => {
+  const el = document.getElementById(key);
+  const range = document.getElementById(`${key}Range`);
+  if (el) {
+    el.addEventListener("change", () => handleWeightCommit(key, el.value));
+    el.addEventListener("blur", () => handleWeightCommit(key, el.value));
+  }
+  if (range) {
+    range.addEventListener("input", () => handleWeightCommit(key, range.value));
+    range.addEventListener("change", () => handleWeightCommit(key, range.value));
+  }
+});
+
+document.querySelectorAll(".btn-lock").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.key;
+    weightLocks[key] = !weightLocks[key];
+    syncWeightsUI();
+  });
+});
+
+document.getElementById("btnResetLocks").addEventListener("click", resetLocks);
+
+document.getElementById("tau").addEventListener("input", detectPresetFromInputs);
+document.getElementById("tau").addEventListener("blur", () => {
+  const el = document.getElementById("tau");
+  const val = Math.min(1, Math.max(0, parseDecimal(el.value, 0.2)));
+  el.value = val.toFixed(2);
+  detectPresetFromInputs();
+});
+
 document.getElementById("btnLoadEdtech").addEventListener("click", () => loadSeed("edtech"));
 document.getElementById("btnLoadReloc").addEventListener("click", () => loadSeed("relocation"));
 document.getElementById("btnRun").addEventListener("click", runAnalysis);
-window.addEventListener("DOMContentLoaded", () => loadSeed("edtech"));
+window.addEventListener("DOMContentLoaded", () => {
+  syncWeightsUI();
+  loadSeed("edtech");
+});
