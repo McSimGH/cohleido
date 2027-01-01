@@ -1,4 +1,34 @@
-from typing import List, Dict, Any, Tuple
+from collections import defaultdict, deque
+from typing import List, Dict, Any, Tuple, Optional
+
+
+def stratify_dag_layers(
+    node_ids: List[str],
+    active_edges: List[Dict[str, Any]],
+) -> Dict[str, int]:
+    """Возвращает номер слоя DAG для каждого узла (longest-path depth от истоков)."""
+    layers: Dict[str, int] = {nid: 0 for nid in node_ids}
+    in_degree: Dict[str, int] = {nid: 0 for nid in node_ids}
+    adj: Dict[str, List[str]] = defaultdict(list)
+
+    for edge in sorted(active_edges, key=lambda e: (e["source_id"], e["target_id"])):
+        u = edge["source_id"]
+        v = edge["target_id"]
+        if u in layers and v in layers:
+            adj[u].append(v)
+            in_degree[v] += 1
+
+    queue: deque[str] = deque(nid for nid in sorted(node_ids) if in_degree[nid] == 0)
+    while queue:
+        u = queue.popleft()
+        for v in sorted(adj[u]):
+            if layers[v] < layers[u] + 1:
+                layers[v] = layers[u] + 1
+            in_degree[v] -= 1
+            if in_degree[v] == 0:
+                queue.append(v)
+
+    return layers
 
 
 def extract_goals_and_score(
@@ -7,10 +37,15 @@ def extract_goals_and_score(
     alpha: float,
     beta: float,
     gamma: float,
+    node_ids: Optional[List[str]] = None,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], int, int, float]:
     """Извлекает цели gi из активных переходов, вычисляет ресурсные конфликты C/M,
     коэффициент когерентности K = 1 - C/M и приоритет P(gi) = α*w + β*S + γ*(1-c)."""
     img_by_id = {img["id"]: img for img in images}
+    layers = stratify_dag_layers(
+        node_ids if node_ids is not None else [img["id"] for img in images],
+        active_edges,
+    )
 
     goals: List[Dict[str, Any]] = []
     for idx, edge in enumerate(
@@ -25,6 +60,7 @@ def extract_goals_and_score(
             "title": f"{u['title']} → {v['title']}",
             "source_id": u["id"],
             "target_id": v["id"],
+            "layer": layers.get(v["id"], 0),
             "weight": round(edge["weight"], 6),
             "maturity_score": round(maturity, 6),
             "resources": resources,
