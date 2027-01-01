@@ -1,0 +1,410 @@
+{
+  "meta": {
+    "generated_at_utc": "2027-01-01T05:17:02.449229+00:00",
+    "git_commit": "6b51a6d9009ec0a7468c9c7023b28a33360b71aa",
+    "seed_path": "backend/data/seed_edtech.json",
+    "seed_sha256": "1E235E3B71181F2D76C04E68A3717DF4A572A170CD03C28623CE831C4EBDFDB6",
+    "images_count": 10,
+    "params": {
+      "tau": 0.2,
+      "alpha": 0.4,
+      "beta": 0.3,
+      "gamma": 0.3
+    }
+  },
+  "result": {
+    "sequence": [
+      "v1",
+      "v2",
+      "v3",
+      "v4",
+      "v5",
+      "v6",
+      "v7",
+      "v10",
+      "v8",
+      "v9"
+    ],
+    "edges": [
+      {
+        "source_id": "v1",
+        "target_id": "v6",
+        "weight": 0.5,
+        "is_broken": false
+      },
+      {
+        "source_id": "v2",
+        "target_id": "v7",
+        "weight": 0.2,
+        "is_broken": false
+      },
+      {
+        "source_id": "v3",
+        "target_id": "v5",
+        "weight": 0.2,
+        "is_broken": false
+      },
+      {
+        "source_id": "v3",
+        "target_id": "v6",
+        "weight": 0.5,
+        "is_broken": false
+      },
+      {
+        "source_id": "v3",
+        "target_id": "v9",
+        "weight": 0.2,
+        "is_broken": false
+      },
+      {
+        "source_id": "v4",
+        "target_id": "v8",
+        "weight": 0.5,
+        "is_broken": false
+      },
+      {
+        "source_id": "v5",
+        "target_id": "v9",
+        "weight": 0.5,
+        "is_broken": false
+      },
+      {
+        "source_id": "v6",
+        "target_id": "v9",
+        "weight": 0.2,
+        "is_broken": false
+      },
+      {
+        "source_id": "v7",
+        "target_id": "v10",
+        "weight": 0.2,
+        "is_broken": false
+      },
+      {
+        "source_id": "v7",
+        "target_id": "v8",
+        "weight": 0.2,
+        "is_broken": false
+      },
+      {
+        "source_id": "v7",
+        "target_id": "v9",
+        "weight": 0.2,
+        "is_broken": false
+      }
+    ],
+    "broken_edges": [],
+    "goals": [
+      {
+        "id": "g6",
+        "title": "Ручная проверка работ → Автопроверка кода",
+        "source_id": "v4",
+        "target_id": "v8",
+        "weight": 0.5,
+        "maturity_score": 1.0,
+        "resources": [
+          "sandbox",
+          "наставник"
+        ],
+        "conflict_degree": 0.1,
+        "priority": 0.77,
+        "rank": 1
+      },
+      {
+        "id": "g7",
+        "title": "Единый кабинет → Мобильный доступ",
+        "source_id": "v5",
+        "target_id": "v9",
+        "weight": 0.5,
+        "maturity_score": 1.0,
+        "resources": [
+          "frontend_web",
+          "mobile_team"
+        ],
+        "conflict_degree": 0.4,
+        "priority": 0.68,
+        "rank": 2
+      },
+      {
+        "id": "g1",
+        "title": "Разрозненные чаты → Бот-ассистент",
+        "source_id": "v1",
+        "target_id": "v6",
+        "weight": 0.5,
+        "maturity_score": 0.5,
+        "resources": [
+          "api_бота",
+          "поддержка"
+        ],
+        "conflict_degree": 0.2,
+        "priority": 0.59,
+        "rank": 3
+      },
+      {
+        "id": "g9",
+        "title": "Интерактивные тренажёры → Геймификация",
+        "source_id": "v7",
+        "target_id": "v10",
+        "weight": 0.2,
+        "maturity_score": 1.0,
+        "resources": [
+          "frontend_lab",
+          "дизайн"
+        ],
+        "conflict_degree": 0.3,
+        "priority": 0.59,
+        "rank": 4
+      },
+      {
+        "id": "g10",
+        "title": "Интерактивные тренажёры → Автопроверка кода",
+        "source_id": "v7",
+        "target_id": "v8",
+        "weight": 0.2,
+        "maturity_score": 1.0,
+        "resources": [
+          "frontend_lab",
+          "sandbox"
+        ],
+        "conflict_degree": 0.4,
+        "priority": 0.56,
+        "rank": 5
+      },
+      {
+        "id": "g4",
+        "title": "Ручные уведомления → Бот-ассистент",
+        "source_id": "v3",
+        "target_id": "v6",
+        "weight": 0.5,
+        "maturity_score": 0.5,
+        "resources": [
+          "api_бота",
+          "куратор"
+        ],
+        "conflict_degree": 0.4,
+        "priority": 0.53,
+        "rank": 6
+      },
+      {
+        "id": "g5",
+        "title": "Ручные уведомления → Мобильный доступ",
+        "source_id": "v3",
+        "target_id": "v9",
+        "weight": 0.2,
+        "maturity_score": 1.0,
+        "resources": [
+          "mobile_team",
+          "куратор"
+        ],
+        "conflict_degree": 0.5,
+        "priority": 0.53,
+        "rank": 7
+      },
+      {
+        "id": "g8",
+        "title": "Бот-ассистент → Мобильный доступ",
+        "source_id": "v6",
+        "target_id": "v9",
+        "weight": 0.2,
+        "maturity_score": 1.0,
+        "resources": [
+          "api_бота",
+          "mobile_team"
+        ],
+        "conflict_degree": 0.5,
+        "priority": 0.53,
+        "rank": 8
+      },
+      {
+        "id": "g11",
+        "title": "Интерактивные тренажёры → Мобильный доступ",
+        "source_id": "v7",
+        "target_id": "v9",
+        "weight": 0.2,
+        "maturity_score": 1.0,
+        "resources": [
+          "frontend_lab",
+          "mobile_team"
+        ],
+        "conflict_degree": 0.6,
+        "priority": 0.5,
+        "rank": 9
+      },
+      {
+        "id": "g2",
+        "title": "PDF-конспекты → Интерактивные тренажёры",
+        "source_id": "v2",
+        "target_id": "v7",
+        "weight": 0.2,
+        "maturity_score": 0.5,
+        "resources": [
+          "frontend_lab",
+          "контент_отдел"
+        ],
+        "conflict_degree": 0.3,
+        "priority": 0.44,
+        "rank": 10
+      },
+      {
+        "id": "g3",
+        "title": "Ручные уведомления → Единый кабинет",
+        "source_id": "v3",
+        "target_id": "v5",
+        "weight": 0.2,
+        "maturity_score": 0.5,
+        "resources": [
+          "frontend_web",
+          "куратор"
+        ],
+        "conflict_degree": 0.3,
+        "priority": 0.44,
+        "rank": 11
+      }
+    ],
+    "conflicts": [
+      {
+        "goal_a": "g1",
+        "goal_b": "g4",
+        "shared_resources": [
+          "api_бота"
+        ]
+      },
+      {
+        "goal_a": "g1",
+        "goal_b": "g8",
+        "shared_resources": [
+          "api_бота"
+        ]
+      },
+      {
+        "goal_a": "g2",
+        "goal_b": "g9",
+        "shared_resources": [
+          "frontend_lab"
+        ]
+      },
+      {
+        "goal_a": "g2",
+        "goal_b": "g10",
+        "shared_resources": [
+          "frontend_lab"
+        ]
+      },
+      {
+        "goal_a": "g2",
+        "goal_b": "g11",
+        "shared_resources": [
+          "frontend_lab"
+        ]
+      },
+      {
+        "goal_a": "g3",
+        "goal_b": "g4",
+        "shared_resources": [
+          "куратор"
+        ]
+      },
+      {
+        "goal_a": "g3",
+        "goal_b": "g5",
+        "shared_resources": [
+          "куратор"
+        ]
+      },
+      {
+        "goal_a": "g3",
+        "goal_b": "g7",
+        "shared_resources": [
+          "frontend_web"
+        ]
+      },
+      {
+        "goal_a": "g4",
+        "goal_b": "g5",
+        "shared_resources": [
+          "куратор"
+        ]
+      },
+      {
+        "goal_a": "g4",
+        "goal_b": "g8",
+        "shared_resources": [
+          "api_бота"
+        ]
+      },
+      {
+        "goal_a": "g5",
+        "goal_b": "g7",
+        "shared_resources": [
+          "mobile_team"
+        ]
+      },
+      {
+        "goal_a": "g5",
+        "goal_b": "g8",
+        "shared_resources": [
+          "mobile_team"
+        ]
+      },
+      {
+        "goal_a": "g5",
+        "goal_b": "g11",
+        "shared_resources": [
+          "mobile_team"
+        ]
+      },
+      {
+        "goal_a": "g6",
+        "goal_b": "g10",
+        "shared_resources": [
+          "sandbox"
+        ]
+      },
+      {
+        "goal_a": "g7",
+        "goal_b": "g8",
+        "shared_resources": [
+          "mobile_team"
+        ]
+      },
+      {
+        "goal_a": "g7",
+        "goal_b": "g11",
+        "shared_resources": [
+          "mobile_team"
+        ]
+      },
+      {
+        "goal_a": "g8",
+        "goal_b": "g11",
+        "shared_resources": [
+          "mobile_team"
+        ]
+      },
+      {
+        "goal_a": "g9",
+        "goal_b": "g10",
+        "shared_resources": [
+          "frontend_lab"
+        ]
+      },
+      {
+        "goal_a": "g9",
+        "goal_b": "g11",
+        "shared_resources": [
+          "frontend_lab"
+        ]
+      },
+      {
+        "goal_a": "g10",
+        "goal_b": "g11",
+        "shared_resources": [
+          "frontend_lab"
+        ]
+      }
+    ],
+    "total_pairs_M": 55,
+    "conflict_pairs_C": 20,
+    "coherence_K": 0.636364
+  }
+}
