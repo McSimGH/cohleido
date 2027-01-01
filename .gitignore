@@ -5,3 +5,4 @@ venv/
 *.db
 data_db/
 .pytest_cache/
+.~lock.*#

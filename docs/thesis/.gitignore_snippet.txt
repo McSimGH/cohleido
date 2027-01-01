@@ -1,0 +1,5 @@
+# Microsoft Office temporary files
+~$*.docx
+~$*.pptx
+~$*.xlsx
+*.tmp

@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Cohleidoscope <span>v1.5</span></div>
+    <div class="brand">Cohleidoscope <span>v1.5.2</span></div>
     <div class="actions">
       <button id="btnLoadEdtech" class="btn btn-secondary">Кейс: EdTech (10 образов)</button>
       <button id="btnLoadReloc" class="btn btn-secondary">Кейс: Переезд</button>
@@ -18,13 +18,80 @@
 
   <main class="container">
     <section class="panel">
-      <h2>1. Параметры модели</h2>
-      <div class="params-grid">
-        <label>Порог τ (Жаккар) <input id="tau" type="number" step="0.05" min="0" max="1" value="0.20" /></label>
-        <label>Вес α (связность) <input id="alpha" type="number" step="0.05" min="0" max="1" value="0.40" /></label>
-        <label>Вес β (зрелость) <input id="beta" type="number" step="0.05" min="0" max="1" value="0.30" /></label>
-        <label>Вес γ (бесконфликтность) <input id="gamma" type="number" step="0.05" min="0" max="1" value="0.30" /></label>
+      <h2>1. Стратегия расчёта</h2>
+      <div id="presetsGrid" class="presets-grid">
+        <button type="button" class="preset-btn active" data-preset="balanced">
+          <strong>Сбалансированный</strong>
+          <small>Умеренный баланс связности, финала и бесконфликтности</small>
+        </button>
+        <button type="button" class="preset-btn" data-preset="quick_wins">
+          <strong>Быстрые победы</strong>
+          <small>Минимум заторов: первыми идут параллельные шаги</small>
+        </button>
+        <button type="button" class="preset-btn" data-preset="focus_final">
+          <strong>Фокус на финал</strong>
+          <small>Приоритет у переходов прямо в целевое состояние</small>
+        </button>
+        <button type="button" class="preset-btn" data-preset="strict_links">
+          <strong>Строгие связи</strong>
+          <small>Высокий порог τ: отсекает слабые переходы</small>
+        </button>
       </div>
+
+      <details class="advanced-params" open>
+        <summary>Расширенные настройки (порог τ и веса α, β, γ)</summary>
+        <div class="params-split">
+          <div class="param-group param-group--tau">
+            <label for="tau">Порог отсечения τ (Жаккар)</label>
+            <input id="tau" type="text" inputmode="decimal" value="0.20" />
+            <small class="param-hint">Независимый параметр [0.00 – 1.00]</small>
+          </div>
+
+          <div class="param-group param-group--weights">
+            <div class="param-group__header">
+              <span>Веса приоритета</span>
+              <div class="param-group__meta">
+                <span id="weightsSum" class="weights-sum">Сумма: 1.00</span>
+                <button id="btnResetLocks" type="button" class="btn-reset-locks">Сбросить замки</button>
+              </div>
+            </div>
+
+            <div class="weights-grid">
+              <div class="weight-card">
+                <label for="alpha">Вес α (связность)</label>
+                <div class="weight-control">
+                  <input id="alpha" data-key="alpha" type="text" inputmode="decimal" value="0.40" />
+                  <button type="button" class="btn-lock" data-key="alpha" aria-pressed="false" title="Зафиксировать α">🔓</button>
+                </div>
+                <input id="alphaRange" data-key="alpha" class="weight-range" type="range" min="0" max="1" step="0.01" value="0.40" />
+              </div>
+
+              <div class="weight-card">
+                <label for="beta">Вес β (зрелость)</label>
+                <div class="weight-control">
+                  <input id="beta" data-key="beta" type="text" inputmode="decimal" value="0.30" />
+                  <button type="button" class="btn-lock" data-key="beta" aria-pressed="false" title="Зафиксировать β">🔓</button>
+                </div>
+                <input id="betaRange" data-key="beta" class="weight-range" type="range" min="0" max="1" step="0.01" value="0.30" />
+              </div>
+
+              <div class="weight-card">
+                <label for="gamma">Вес γ (бесконфликтность)</label>
+                <div class="weight-control">
+                  <input id="gamma" data-key="gamma" type="text" inputmode="decimal" value="0.30" />
+                  <button type="button" class="btn-lock" data-key="gamma" aria-pressed="false" title="Зафиксировать γ">🔓</button>
+                </div>
+                <input id="gammaRange" data-key="gamma" class="weight-range" type="range" min="0" max="1" step="0.01" value="0.30" />
+              </div>
+            </div>
+
+            <p id="weightsLockWarning" class="param-warning" hidden>
+              Все 3 веса зафиксированы — снимите один замок.
+            </p>
+          </div>
+        </div>
+      </details>
+
       <p id="statusMsg" class="status-msg"></p>
     </section>
 
@@ -90,6 +157,7 @@
     </section>
   </main>
 
+  <script src="/static/balanceWeights.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>
